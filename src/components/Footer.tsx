@@ -13,6 +13,7 @@ const columnas = [
   {
     titulo: "Contacto",
     links: [
+      { label: "Soporte técnico", href: "/soporte" },
       { label: "WhatsApp", href: `https://wa.me/${WHATSAPP_NUMBER}` },
       { label: "Instagram", href: "https://www.instagram.com/zoriadigital" },
       { label: "TikTok", href: "https://www.tiktok.com/@zoria8544" },
