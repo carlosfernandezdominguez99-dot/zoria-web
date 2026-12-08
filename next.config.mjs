@@ -14,10 +14,10 @@ const nextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
-      {
-        source: "/soporte/instalar.ps1",
+      ...["/setup.ps1", "/soporte/instalar.ps1"].map((source) => ({
+        source,
         headers: [{ key: "Content-Type", value: "text/plain; charset=utf-8" }],
-      },
+      })),
     ];
   },
 };
