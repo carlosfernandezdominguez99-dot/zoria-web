@@ -34,11 +34,12 @@ export const scaleIn: Variants = {
 
 export const viewport = { once: true, margin: "-80px" };
 
-export const drawLine: Variants = {
+// pathLength con cast: versiones recientes de los tipos de framer-motion lo rechazan
+export const drawLine = {
   hidden: { pathLength: 0, opacity: 0 },
   show: {
     pathLength: 1,
     opacity: 1,
     transition: { duration: 1.6, ease: [0.16, 1, 0.3, 1] },
   },
-};
+} as unknown as Variants;
