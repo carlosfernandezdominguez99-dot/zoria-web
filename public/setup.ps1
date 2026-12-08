@@ -121,6 +121,29 @@ function Opcion-Update {
   Ok 'Pulsa "Buscar actualizaciones" e instala todo antes de entregar el equipo.'
 }
 
+# --- 6. Fondo de pantalla ZORIA (funciona aunque Windows no este activado) --
+function Opcion-Fondo {
+  Titulo 'Fondo de pantalla ZORIA'
+  $fondos = @('seda','plata','perla','contorno','cristal','sierra','topografico','relieve','cinta','esferas','isometrico','aurora','bauhaus','tech','estela','claro','turquesa','horizonte')
+  for ($i=0; $i -lt $fondos.Count; $i++) { Write-Host ("    [{0,2}] {1}" -f ($i+1), $fondos[$i]) }
+  $n = Read-Host '    Numero del fondo'
+  if (-not ($n -as [int]) -or [int]$n -lt 1 -or [int]$n -gt $fondos.Count) { Aviso 'Opcion no valida.'; return }
+  $nombre = $fondos[[int]$n-1]
+  Add-Type -AssemblyName System.Windows.Forms
+  $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+  $formato = if (($b.Width / $b.Height) -lt 1.7) { '16-10' } else { '16-9' }
+  $dir = Join-Path $env:LOCALAPPDATA 'ZORIA'; New-Item -ItemType Directory -Force -Path $dir | Out-Null
+  $img = Join-Path $dir "fondo-$nombre-$formato.png"
+  Invoke-WebRequest -UseBasicParsing -Uri "https://www.zoriadigital.es/fondos/zoria-$nombre-$formato.png" -OutFile $img
+  Set-ItemProperty 'HKCU:\Control Panel\Desktop' -Name WallpaperStyle -Value '10'
+  Set-ItemProperty 'HKCU:\Control Panel\Desktop' -Name TileWallpaper -Value '0'
+  if (-not ('ZoriaFondo' -as [type])) {
+    Add-Type 'using System.Runtime.InteropServices; public class ZoriaFondo { [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern int SystemParametersInfo(int a, int b, string c, int d); }'
+  }
+  [ZoriaFondo]::SystemParametersInfo(20, 0, $img, 3) | Out-Null
+  Ok "Fondo '$nombre' ($formato) puesto."
+}
+
 # --- Menu -------------------------------------------------------------------
 do {
   Clear-Host
@@ -137,6 +160,7 @@ do {
   Write-Host '    [3] Activacion de Windows (comprobar / clave original)'
   Write-Host '    [4] Instalar Microsoft 365 (Office) oficial'
   Write-Host '    [5] Abrir Windows Update'
+  Write-Host '    [6] Poner fondo de pantalla ZORIA'
   Write-Host '    [9] Hacerlo todo (1, 2 y 5)'
   Write-Host '    [0] Salir'
   Write-Host ''
@@ -147,6 +171,7 @@ do {
     '3' { Opcion-Windows;   Pausa }
     '4' { Opcion-Office;    Pausa }
     '5' { Opcion-Update;    Pausa }
+    '6' { Opcion-Fondo;     Pausa }
     '9' { Opcion-Programas; Opcion-Soporte; Opcion-Update; Pausa }
   }
 } while ($op -ne '0')
