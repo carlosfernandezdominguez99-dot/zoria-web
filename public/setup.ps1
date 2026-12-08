@@ -2,7 +2,8 @@
 # Uso: abrir PowerShell COMO ADMINISTRADOR y pegar:
 #   irm https://www.zoriadigital.es/setup.ps1 | iex
 #
-# Instala Google Chrome, WinRAR, VLC y Adobe Acrobat Reader con winget,
+# Instala Google Chrome, WinRAR, VLC y Adobe Acrobat Reader con winget
+# (solo los que no esten ya instalados),
 # crea el acceso directo "Soporte ZORIA", comprueba la activacion de
 # Windows y abre Windows Update para dejar el equipo al dia.
 
@@ -50,6 +51,9 @@ Titulo 'Instalando programas...'
 foreach ($id in $programas.Keys) {
   $nombre = $programas[$id]
   Write-Host "    -> $nombre ..." -NoNewline
+  # Si ya esta instalado (por winget o de cualquier otra forma), no se toca
+  $ya = winget list --id $id -e --accept-source-agreements --disable-interactivity 2>$null | Out-String
+  if ($LASTEXITCODE -eq 0 -and $ya -match [regex]::Escape($id)) { Write-Host ' ya estaba instalado, se omite' -ForegroundColor DarkGray; continue }
   winget install --id $id -e --silent --accept-package-agreements --accept-source-agreements --disable-interactivity *> $null
   if ($LASTEXITCODE -eq 0 -or $LASTEXITCODE -eq -1978335189) { Write-Host ' hecho' -ForegroundColor Green }
   else { Write-Host " revisar (codigo $LASTEXITCODE)" -ForegroundColor Yellow }
