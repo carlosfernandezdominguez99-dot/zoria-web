@@ -1,6 +1,6 @@
 # ZORIA - Instala el acceso directo "Soporte ZORIA" en el escritorio.
 # Uso (en PowerShell, sin ser administrador):
-#   irm zoriadigital.es/soporte/instalar.ps1 | iex
+#   irm https://www.zoriadigital.es/soporte/instalar.ps1 | iex
 #
 # Crea una carpeta en %LOCALAPPDATA%\ZORIA con el icono y un pequeno
 # script que, al abrir el acceso directo, lee los datos basicos del equipo
@@ -14,7 +14,7 @@ New-Item -ItemType Directory -Force -Path $dir | Out-Null
 
 # Icono
 $ico = Join-Path $dir 'zoria.ico'
-Invoke-WebRequest -UseBasicParsing -Uri 'https://zoriadigital.es/soporte/zoria.ico' -OutFile $ico
+Invoke-WebRequest -UseBasicParsing -Uri 'https://www.zoriadigital.es/soporte/zoria.ico' -OutFile $ico
 
 # Fecha de entrega (se guarda solo la primera vez)
 $cfg = Join-Path $dir 'entrega.txt'
@@ -35,7 +35,7 @@ $ram  = [math]::Round($cs.TotalPhysicalMemory / 1GB)
 $tot  = [math]::Round($disk.Size / 1GB)
 $lib  = [math]::Round($disk.FreeSpace / 1GB)
 $ent  = Get-Content (Join-Path $env:LOCALAPPDATA 'ZORIA\entrega.txt') -ErrorAction SilentlyContinue
-$url = 'https://zoriadigital.es/soporte?pc=1' +
+$url = 'https://www.zoriadigital.es/soporte?pc=1' +
   '&marca='  + (Q $cs.Manufacturer) +
   '&modelo=' + (Q $cs.Model) +
   '&serie='  + (Q $bios.SerialNumber) +
